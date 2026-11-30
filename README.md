@@ -13,7 +13,7 @@ streamlit run app.py
 ## Deploy on Streamlit Cloud
 Add these to the app's **Secrets** (never commit them):
 ```
-TDF_CORE_TOKEN = "github_pat_..."   # read-only, SSO-authorized for pfizer-finance
-TDF_CORE_REF   = "main"             # optional: pin a tag or commit
+TDF_CORE_TOKEN = "github_pat_..."   # read-only, with read access to the private repo
+TDF_CORE_REF   = "split-package"    # branch/tag/commit of the private repo
 ```
 No data, credentials or pipeline code are stored in this repository.

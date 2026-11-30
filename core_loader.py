@@ -4,9 +4,9 @@ Locally: `pip install -e <path to the private repo>` and nothing else is needed.
 On Streamlit Cloud: the private package is installed at startup from the private
 GitHub repo using a read-only token kept in Streamlit *secrets* (never in this repo):
 
-    TDF_CORE_TOKEN = "github_pat_..."     # read-only, SSO-authorized for pfizer-finance
-    TDF_CORE_REPO  = "pfizer-finance/transactional-detail-file-automation"   # optional
-    TDF_CORE_REF   = "main"                                                  # optional: tag/branch/commit
+    TDF_CORE_TOKEN = "github_pat_..."     # read-only, with read access to the private repo
+    TDF_CORE_REPO  = "pfizer-maryoelkers/financial-automation-project"   # optional
+    TDF_CORE_REF   = "split-package"                                           # optional: tag/branch/commit
 """
 import importlib
 import subprocess
@@ -14,7 +14,7 @@ import sys
 
 import streamlit as st
 
-DEFAULT_REPO = "pfizer-finance/transactional-detail-file-automation"
+DEFAULT_REPO = "pfizer-maryoelkers/financial-automation-project"
 
 
 def _secret(name: str, default: str = "") -> str:
@@ -33,7 +33,7 @@ def _install_core() -> None:
             "Locally run `pip install -e <path to the private repo>`; on Streamlit Cloud add "
             "TDF_CORE_TOKEN to the app's secrets."
         )
-    repo, ref = _secret("TDF_CORE_REPO", DEFAULT_REPO), _secret("TDF_CORE_REF", "main")
+    repo, ref = _secret("TDF_CORE_REPO", DEFAULT_REPO), _secret("TDF_CORE_REF", "split-package")
     url = f"git+https://x-access-token:{token}@github.com/{repo}.git@{ref}"
     result = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", url],
                             capture_output=True, text=True)
