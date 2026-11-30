@@ -11,8 +11,13 @@ GitHub repo using a read-only token kept in Streamlit *secrets* (never in this r
 import importlib
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 import streamlit as st
+
+# Streamlit Cloud's site-packages is read-only, so install into a writable folder instead.
+CORE_DIR = Path(tempfile.gettempdir()) / "tdf_core_pkg"
 
 DEFAULT_REPO = "pfizer-maryoelkers/financial-automation-project"
 
@@ -35,16 +40,25 @@ def _install_core() -> None:
         )
     repo, ref = _secret("TDF_CORE_REPO", DEFAULT_REPO), _secret("TDF_CORE_REF", "split-package")
     url = f"git+https://x-access-token:{token}@github.com/{repo}.git@{ref}"
-    result = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", url],
+    result = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--upgrade",
+                             "--target", str(CORE_DIR), url],
                             capture_output=True, text=True)
     if result.returncode != 0:
         # never echo the token back
         raise RuntimeError("Could not install tdf_core: "
                            + (result.stderr or "").replace(token, "***")[-600:])
+    _add_core_to_path()
+
+
+def _add_core_to_path() -> None:
+    if str(CORE_DIR) not in sys.path:
+        sys.path.insert(0, str(CORE_DIR))
     importlib.invalidate_caches()
 
 
 def ensure_core() -> None:
+    if CORE_DIR.exists():
+        _add_core_to_path()
     try:
         import tdf_core  # noqa: F401
     except ImportError:
