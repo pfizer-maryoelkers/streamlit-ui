@@ -15,6 +15,7 @@ ensure_core()  # installs the private tdf_core package if needed (see core_loade
 from webapp.streamlit_backend import FileHandler, PipelineOrchestrator, StreamlitLogger
 from webapp.streamlit_config import ConfigManager
 from webapp.errors import TROUBLESHOOTING, explain_error
+from webapp.assistant import render_assistant_button
 from webapp.docs_view import GUIDES, render_doc_buttons, render_doc_switcher, render_guide
 from tdf_core.common.notices import actuals_file_notice
 from webapp.pfizer_theme import (
@@ -313,6 +314,7 @@ if st.session_state.view == 'docs':
         st.rerun()
     if len(GUIDES) > 1:  # no switcher needed when there is only the User Guide
         render_doc_switcher(_doc)
+    render_assistant_button()
     st.divider()
     render_guide(_doc)
     render_footer("Financial Automation Report Generator v1.0")
@@ -320,6 +322,7 @@ if st.session_state.view == 'docs':
 
 # Header
 render_header("Financial Automation Report Generator")
+render_assistant_button()
 
 # New actuals files are usually posted from the 25th to the end of the month.
 _actuals_notice = actuals_file_notice()
