@@ -67,7 +67,7 @@ Each button asks you to confirm before saving. Files are the blank templates as 
 
 ## Run the Tool in Six Steps
 
-[Open the App](https://pfizer-financial-automation.streamlit.app/)
+[Open the App](https://digitalfinance-automation.streamlit.app/)
 
 1. Open the app. You will see the Pfizer-branded upload page.
 2. Upload your **template**. A banner tells you whether it is OpEx or Project. You do not have to choose.

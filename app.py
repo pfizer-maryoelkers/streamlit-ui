@@ -311,7 +311,8 @@ if st.session_state.view == 'docs':
     if st.button("Back to the report generator", icon=":material/arrow_back:"):
         st.session_state.view = 'main'
         st.rerun()
-    render_doc_switcher(_doc)
+    if len(GUIDES) > 1:  # no switcher needed when there is only the User Guide
+        render_doc_switcher(_doc)
     st.divider()
     render_guide(_doc)
     render_footer("Financial Automation Report Generator v1.0")
