@@ -76,9 +76,13 @@ def make_styles(body: str, bold: str, head: str) -> dict:
 def inline(text: str) -> str:
     """Markdown inline syntax -> ReportLab paragraph markup."""
     text = text.replace("\\*", "\u0001")
+    # The brand fonts have no emoji glyphs; drop them rather than print empty boxes.
+    text = re.sub(r"[🌀-🫿✅☑✔]️?\s*", "", text)
     text = html.escape(text, quote=False)
     codes: list[str] = []
     text = re.sub(r"`([^`]+)`", lambda m: codes.append(m.group(1)) or f"\u0002{len(codes) - 1}\u0002", text)
+    # In-page anchors (#section) cannot be followed in a PDF: keep the text, drop the link.
+    text = re.sub(r"\[([^\]]+)\]\(#[^)]*\)", lambda m: m.group(1), text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
                   lambda m: f'<a href="{html.unescape(m.group(2))}" color="#0000C9"><u>{m.group(1)}</u></a>', text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
@@ -143,6 +147,19 @@ def parse(md: str, st: dict, width: float) -> list:
             flow.append(build_table(rows, st, width))
             flow.append(Spacer(1, 8))
             continue
+        elif re.fullmatch(r"-{3,}", s):  # horizontal rule: headings already provide the spacing
+            flush()
+            flow.append(Spacer(1, 4))
+        elif s.startswith(">"):  # callout / blockquote
+            flush()
+            callout = Table([[Paragraph(inline(s.lstrip("> ").strip()), st["body"])]], colWidths=[width])
+            callout.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), BLUE_03), ("LINEBEFORE", (0, 0), (0, -1), 3, CYAN_50),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]))
+            flow.append(callout)
+            flow.append(Spacer(1, 6))
         elif re.match(r"^(#{1,3}) ", s):
             flush()
             level = len(s.split(" ")[0])
