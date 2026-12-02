@@ -20,6 +20,6 @@ def render_assistant_button() -> None:
         return
     _, mid, _ = st.columns([1, 2, 1])
     with mid:
-        st.link_button("Ask the Financial Automation assistant", url,
+        st.link_button("Ask BERnie", url,
                        icon=":material/chat:", use_container_width=True,
                        help="Opens Microsoft Copilot in a new tab. Pfizer sign-in required.")
